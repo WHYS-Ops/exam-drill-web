@@ -2503,5 +2503,37 @@ function init(){
 init();
 
 </script>
+
+<script>
+/* 通过 ?gist=<id> 从 GitHub Gist 拉取个人备份并写入本机 localStorage（数据不在本仓库里） */
+(function(){
+  try{
+    var q = new URLSearchParams(location.search);
+    var gid = q.get('gist');
+    if(!gid) return;
+    var KEY='brush_libraries_v1';
+    fetch('https://api.github.com/gists/' + encodeURIComponent(gid), {headers:{'Accept':'application/vnd.github+json'}})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var k = d && d.files && Object.keys(d.files)[0];
+        if(!k) throw new Error('gist 里没有文件');
+        var seed = JSON.parse(d.files[k].content);
+        if(!seed || !Array.isArray(seed.libs)) throw new Error('不是有效的刷题备份');
+        var cur = null;
+        try{ cur = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
+        if(!cur || !Array.isArray(cur.libs)) cur = {libs:[], activeId:null};
+        var ids = {}; cur.libs.forEach(function(l){ ids[l.id] = 1; });
+        seed.libs.forEach(function(l){ if(l && l.id && !ids[l.id]){ cur.libs.push(l); ids[l.id] = 1; } });
+        if(!cur.activeId) cur.activeId = seed.activeId || (cur.libs[0] && cur.libs[0].id) || null;
+        localStorage.setItem(KEY, JSON.stringify(cur));
+        q.delete('gist');
+        var rest = q.toString();
+        try{ history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); }catch(e){}
+        location.reload();
+      })
+      .catch(function(e){ console.warn('导入失败', e); });
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
