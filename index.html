@@ -2522,12 +2522,24 @@ init();
         var cur = null;
         try{ cur = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
         if(!cur || !Array.isArray(cur.libs)) cur = {libs:[], activeId:null};
-        var ids = {}; cur.libs.forEach(function(l){ ids[l.id] = 1; });
-        seed.libs.forEach(function(l){ if(l && l.id && !ids[l.id]){ cur.libs.push(l); ids[l.id] = 1; } });
+        seed.libs.forEach(function(l){
+          if(!l || !l.id) return;
+          var ex = null;
+          for(var i=0;i<cur.libs.length;i++){ if(cur.libs[i] && cur.libs[i].id===l.id){ ex = cur.libs[i]; break; } }
+          if(!ex){ cur.libs.push(l); return; }
+          if((!ex.bank || ex.bank.length===0) && l.bank && l.bank.length>0){ ex.bank = l.bank; ex.answers = l.answers; ex.order = l.order; ex.idx = l.idx; ex.cfg = l.cfg; ex.updatedAt = l.updatedAt; }
+        });
         if(!cur.activeId) cur.activeId = seed.activeId || (cur.libs[0] && cur.libs[0].id) || null;
         localStorage.setItem(KEY, JSON.stringify(cur));
         try{ if(typeof libraries!=='undefined') libraries = cur.libs; }catch(e){}
         try{ if(typeof activeId!=='undefined') activeId = cur.activeId; }catch(e){}
+        try{
+          if(typeof bank!=='undefined' && typeof cur.libs!=='undefined'){
+            var t = null;
+            for(var j=0;j<cur.libs.length;j++){ if(cur.libs[j] && cur.libs[j].id===cur.activeId){ t = cur.libs[j]; break; } }
+            if(t){ bank = t.bank || []; answers = t.answers || {}; order = t.order || []; idx = t.idx || 0; cfg = Object.assign({wrongOnly:false, filter:'all', search:''}, t.cfg || {}); }
+          }
+        }catch(e){}
         q.delete('gist');
         var rest = q.toString();
         try{ history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); }catch(e){}
