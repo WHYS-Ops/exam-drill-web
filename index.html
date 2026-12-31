@@ -2528,6 +2528,10 @@ init();
           for(var i=0;i<cur.libs.length;i++){ if(cur.libs[i] && cur.libs[i].id===l.id){ ex = cur.libs[i]; break; } }
           if(!ex){ cur.libs.push(l); return; }
           if((!ex.bank || ex.bank.length===0) && l.bank && l.bank.length>0){ ex.bank = l.bank; ex.answers = l.answers; ex.order = l.order; ex.idx = l.idx; ex.cfg = l.cfg; ex.updatedAt = l.updatedAt; }
+          else if(ex.bank && ex.bank.length && l.bank && l.bank.length){
+            var am = {}; l.bank.forEach(function(q){ if(q && q.id && q.analysis) am[q.id] = q.analysis; });
+            ex.bank.forEach(function(q){ if(q && am[q.id]) q.analysis = am[q.id]; });
+          }
         });
         if(!cur.activeId) cur.activeId = seed.activeId || (cur.libs[0] && cur.libs[0].id) || null;
         localStorage.setItem(KEY, JSON.stringify(cur));
