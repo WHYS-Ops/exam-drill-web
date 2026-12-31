@@ -2526,6 +2526,8 @@ init();
         seed.libs.forEach(function(l){ if(l && l.id && !ids[l.id]){ cur.libs.push(l); ids[l.id] = 1; } });
         if(!cur.activeId) cur.activeId = seed.activeId || (cur.libs[0] && cur.libs[0].id) || null;
         localStorage.setItem(KEY, JSON.stringify(cur));
+        try{ if(typeof libraries!=='undefined') libraries = cur.libs; }catch(e){}
+        try{ if(typeof activeId!=='undefined') activeId = cur.activeId; }catch(e){}
         q.delete('gist');
         var rest = q.toString();
         try{ history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); }catch(e){}
