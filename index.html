@@ -1579,8 +1579,7 @@ function bindQuestion(q, rec){
     hookBtn.disabled = true; hookBtn.textContent = '生成中…';
     try{
       const h = await requestMemoryHook(q);
-      q.analysis = ((q.analysis||'').trim() ? (q.analysis||'').trim()+'
-' : '') + '💡记忆钩子：' + h;
+      q.analysis = ((q.analysis||'').trim() ? (q.analysis||'').trim()+'\n' : '') + '💡记忆钩子：' + h;
       save(); renderQuiz(); toast('已生成记忆钩子');
     }catch(err){
       hookBtn.disabled = false; hookBtn.textContent = '✨ 生成记忆钩子';
