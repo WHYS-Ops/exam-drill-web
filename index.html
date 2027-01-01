@@ -2614,24 +2614,47 @@ function openLib(id){
 }
 let editingLibId = null;
 let importTarget='paste';
+function paperSelection(){
+  const ids=Array.from(document.querySelectorAll('#paper-libs input[type=checkbox]:checked')).map(c=>c.value);
+  const pool=[]; const seen=new Set();
+  ids.forEach(id=>{ const lib=libraries.find(l=>l.id===id); ((lib&&lib.bank)||[]).forEach(q=>{ const k=String(q.question||'').replace(/\s+/g,''); if(seen.has(k)) return; seen.add(k); pool.push(q); }); });
+  const singles=pool.filter(q=>q.type==='single');
+  const multis=pool.filter(q=>q.type==='multiple');
+  return {ids,pool,singles,multis,takeSingles:Math.min(50,singles.length),takeMultis:Math.min(20,multis.length)};
+}
+function updatePaperHint(){
+  const selected=paperSelection();
+  const hint=$('#paper-hint');
+  const make=$('#btn-make-paper');
+  if(!selected.ids.length){
+    hint.textContent='尚未选择题库。勾选至少一个题库后，这里会实时计算本卷题量和题型。';
+    if(make) make.disabled=true;
+    return;
+  }
+  if(!selected.pool.length){
+    hint.textContent='所选题库暂时没有可抽取的单选题或多选题。';
+    if(make) make.disabled=true;
+    return;
+  }
+  const short=[];
+  if(selected.singles.length<50) short.push('单选不足 50 道，将全部加入');
+  if(selected.multis.length<20) short.push('多选不足 20 道，将全部加入');
+  hint.textContent=`已选 ${selected.ids.length} 个题库，按题干去重后可抽 单选 ${selected.singles.length} 道、多选 ${selected.multis.length} 道。本卷实际生成：单选 ${selected.takeSingles} 道 + 多选 ${selected.takeMultis} 道，共 ${selected.takeSingles+selected.takeMultis} 道${short.length?'；'+short.join('；'):''}。`;
+  if(make) make.disabled=false;
+}
 function openPaperModal(){
   const box=$('#paper-libs');
   box.innerHTML=libraries.map(l=>`<label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:normal"><input type="checkbox" value="${esc(l.id)}" checked> ${esc(l.name)} <small style="color:var(--muted)">${l.bank.length}题</small></label>`).join('') || '<p class="hint">还没有题库</p>';
-  const sc=libraries.reduce((n,l)=>n+l.bank.filter(q=>q.type==='single').length,0);
-  const mc=libraries.reduce((n,l)=>n+l.bank.filter(q=>q.type==='multiple').length,0);
-  $('#paper-hint').textContent='所选题库共 单选 '+sc+' 道、多选 '+mc+' 道（题干相同的题会自动去重）';
+  box.onchange=updatePaperHint;
+  updatePaperHint();
   openModal('modal-paper');
 }
 function makePaper(){
-  const ids=Array.from(document.querySelectorAll('#paper-libs input[type=checkbox]:checked')).map(c=>c.value);
-  if(!ids.length){ toast('请先选择题库'); return; }
-  const pool=[]; const seen=new Set();
-  ids.forEach(id=>{ const lib=libraries.find(l=>l.id===id); ((lib&&lib.bank)||[]).forEach(q=>{ const k=String(q.question||'').replace(/\s+/g,''); if(seen.has(k)) return; seen.add(k); pool.push(q); }); });
-  if(!pool.length){ toast('所选题库里没有题目'); return; }
-  const singles=pool.filter(q=>q.type==='single');
-  const multis=pool.filter(q=>q.type==='multiple');
-  const pickS=shuffle(singles).slice(0, Math.min(50, singles.length));
-  const pickM=shuffle(multis).slice(0, Math.min(20, multis.length));
+  const selected=paperSelection();
+  if(!selected.ids.length){ toast('请先选择题库'); return; }
+  if(!selected.pool.length){ toast('所选题库里没有题目'); return; }
+  const pickS=shuffle(selected.singles).slice(0, selected.takeSingles);
+  const pickM=shuffle(selected.multis).slice(0, selected.takeMultis);
   // 考试顺序固定为单选题在前、多选题在后；只在各自题型内部随机。
   const picked=pickS.concat(pickM).map(q=>JSON.parse(JSON.stringify(q)));
   const id=uid();
