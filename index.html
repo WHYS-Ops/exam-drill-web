@@ -495,6 +495,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       <div class="home-head">
         <h2>我的题库 <small id="lib-count"></small></h2>
         <div class="layout-switch"><button id="view-grid" data-icon="grid" aria-label="卡片视图"></button><button id="view-rows" data-icon="rows" aria-label="列表视图"></button></div>
+        <button class="ghost-btn" id="btn-paper" data-icon="shuffle" title="从多个题库随机抽题组成一张试卷">随机组卷</button>
         <button class="primary-btn" id="btn-new-lib" data-icon="plus">新建题库</button>
       </div>
       <div class="lib-grid" id="lib-grid"></div>
@@ -579,6 +580,24 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <div class="modal-foot">
       <button class="ghost-btn" data-close="modal-lib">取消</button>
       <button class="primary-btn" id="btn-save-lib">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 随机组卷 -->
+<div class="modal hidden" id="modal-paper">
+  <div class="modal-box sm">
+    <div class="modal-head"><h3>随机组卷</h3><button class="x" data-close="modal-paper">×</button></div>
+    <div class="modal-body">
+      <label>选择要抽题的题库（可多选）</label>
+      <div id="paper-libs" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0 12px"></div>
+      <label for="paper-count">抽多少题</label>
+      <input class="name-input" id="paper-count" type="number" min="1" max="999" value="20">
+      <p class="hint" id="paper-hint"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" data-close="modal-paper">取消</button>
+      <button class="primary-btn" id="btn-make-paper">生成试卷</button>
     </div>
   </div>
 </div>
@@ -2282,6 +2301,30 @@ function openLib(id){
 }
 let editingLibId = null;
 let importTarget='paste';
+function openPaperModal(){
+  const box=$('#paper-libs');
+  box.innerHTML=libraries.map(l=>`<label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:normal"><input type="checkbox" value="${esc(l.id)}" checked> ${esc(l.name)} <small style="color:var(--muted)">${l.bank.length}题</small></label>`).join('') || '<p class="hint">还没有题库</p>';
+  const total=libraries.reduce((s,l)=>s+l.bank.length,0);
+  $('#paper-count').value=Math.min(20, Math.max(1,total));
+  $('#paper-hint').textContent='所选题库一共 '+total+' 题（题干相同的题会自动去重）';
+  openModal('modal-paper');
+}
+function makePaper(){
+  const ids=Array.from(document.querySelectorAll('#paper-libs input[type=checkbox]:checked')).map(c=>c.value);
+  if(!ids.length){ toast('请先选择题库'); return; }
+  const pool=[]; const seen=new Set();
+  ids.forEach(id=>{ const lib=libraries.find(l=>l.id===id); ((lib&&lib.bank)||[]).forEach(q=>{ const k=String(q.question||'').replace(/\s+/g,''); if(seen.has(k)) return; seen.add(k); pool.push(q); }); });
+  if(!pool.length){ toast('所选题库里没有题目'); return; }
+  let n=parseInt($('#paper-count').value,10); if(!n||n<1) n=20; n=Math.min(n,pool.length);
+  const picked=shuffle(pool).slice(0,n).map(q=>JSON.parse(JSON.stringify(q)));
+  const id=uid();
+  const d=new Date();
+  const pad=x=>String(x).padStart(2,'0');
+  const name='随机试卷 '+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  libraries.push({id,name,bank:picked,answers:{},order:picked.map(q=>q.id),idx:0,cfg:{wrongOnly:false,filter:'all',search:'',practiceMode:'all',orderMode:'sequential'},wrongBook:{},updatedAt:Date.now()});
+  saveLibraries(); closeModal('modal-paper'); renderHome(); openLib(id);
+  toast('已生成「'+name+'」共 '+picked.length+' 题');
+}
 function openLibModal(id,tab){
   importTarget=tab || 'paste';
   editingLibId = id || null;
@@ -2414,6 +2457,8 @@ function bindEvents(){
   $('#btn-home').onclick = showHome;
   $('#btn-crumb').onclick = showHome;
   $('#btn-new-lib').onclick = ()=>openLibModal(null);
+  $('#btn-paper').onclick = ()=>openPaperModal();
+  $('#btn-make-paper').onclick = ()=>makePaper();
   $('#btn-save-lib').onclick = saveLib;
   $('#lib-name-input').onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); saveLib(); } };
 
