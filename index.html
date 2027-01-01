@@ -120,6 +120,15 @@ aside{padding:24px;position:sticky;top:24px;grid-column:2}
 .card-cell.done{background:#ebf1fc;color:#365eaf}.card-cell.ok{background:var(--ok-bg);color:var(--ok)}.card-cell.bad{background:var(--bad-bg);color:var(--bad)}
 .card-cell.cur,.card-cell:hover{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
 .card-legend{display:flex;gap:15px;margin-top:18px;color:var(--muted);font-size:13px;flex-wrap:wrap}.card-legend i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px}
+.exam-mode #mini-card .card-grid{grid-template-columns:repeat(7,1fr);gap:6px}.exam-mode #mini-card .card-cell{font-size:12px}
+.exam-banner{margin:0 0 16px;padding:18px 22px;border:1px solid #cbdccd;border-radius:16px;background:linear-gradient(135deg,#f8fff9,#eff7f5);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.exam-banner .exam-kicker{font-size:12px;color:var(--brand);font-weight:700;letter-spacing:.08em}.exam-banner h2{margin:3px 0 4px;font-size:20px}.exam-banner p{color:var(--muted);font-size:13px;line-height:1.7}.exam-banner .exam-main{flex:1;min-width:230px}
+.exam-meter{margin-left:auto;text-align:right}.exam-meter strong{display:block;font-size:27px;color:var(--brand-d)}.exam-meter small{color:var(--muted)}
+.exam-result{margin:0 0 16px;padding:22px 24px;border:1px solid #cbdccd;border-radius:16px;background:linear-gradient(135deg,#f8fff9,#edf6f3)}
+.exam-result-head{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.exam-result-head h2{margin:0 0 4px;font-size:21px}.exam-result-head p{font-size:13px;color:var(--muted);line-height:1.7}.exam-score{margin-left:auto;text-align:right}.exam-score strong{font-size:36px;line-height:1;color:var(--brand-d)}.exam-score span{font-size:15px;color:var(--muted)}.exam-score small{display:block;margin-top:5px;color:var(--muted)}
+.exam-stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.exam-stat-row span{flex:1;min-width:110px;padding:10px 13px;border-radius:11px;background:rgba(255,255,255,.72);color:var(--muted);font-size:13px}.exam-stat-row b{float:right;color:var(--brand-d);font-size:17px}
+.exam-result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.exam-tip{margin-top:18px;padding:12px 15px;border-radius:11px;background:#f3f7f3;color:var(--muted);font-size:13px;line-height:1.7}
+.exam-locked .qcard{border-color:#cbdccd}.exam-locked .qflag{display:none}
 .qcard{padding:30px 34px}.qnum{font-size:15px;color:var(--muted);font-weight:600}
 .qtype{display:inline-block;background:var(--brand-l);color:var(--brand);font-size:12px;font-weight:650;padding:4px 10px;border-radius:8px}
 .qtype.multiple,.qtype.essay{background:#f2edff;color:#734bb1}.qtype.judge{background:#e8f1ff;color:#356caa}.qtype.blank{background:#fff2dc;color:var(--warn)}
@@ -210,6 +219,7 @@ aside{padding:24px;position:sticky;top:24px;grid-column:2}
   aside{display:block;padding:13px 17px}.progress-panel{gap:2px}.session-stats{margin-top:6px;font-size:12px}.session-stats b{display:inline-block;font-size:14px;margin-left:6px}
   .quiz-layout{gap:12px}.qcard{padding:18px}.qstem{margin:16px 0;font-size:17px}.qmeta{gap:9px}.qnum,.qflag button{font-size:13px}.question-source{margin-top:0}.opt{min-height:54px;padding:11px 13px;font-size:15px;gap:10px}.opt .key{width:28px;height:28px;font-size:14px}.options{gap:10px}
   .nav-bar{padding:10px 0;margin-top:4px}.nav-bar button{min-height:44px;font-size:14px}.submit-row{margin-top:15px;gap:8px}
+  .exam-banner,.exam-result{padding:16px}.exam-meter,.exam-score{margin-left:0;text-align:left}.exam-banner h2,.exam-result-head h2{font-size:18px}.exam-score strong{font-size:31px}
   .modal{padding:10px}.modal-box{border-radius:16px;max-height:94dvh}.modal-head,.modal-body,.modal-foot{padding:16px}.modal-foot{gap:6px}.modal-foot>label{flex-basis:100%}.modal-foot button{padding:8px 10px;font-size:12px}.modal-head{font-size:16px}.tabs{flex-wrap:wrap;gap:2px}.tab{padding:7px 9px;font-size:13px}.big-textarea{min-height:200px}.drop-zone{padding:30px 12px;font-size:14px}
   .search-box{width:100%;order:3}.stat-chips,.manage-head{gap:7px}.titem{padding:14px;gap:8px}.ops{gap:8px}.ops button{font-size:12px}.manage-pagination{gap:6px}
 }
@@ -516,9 +526,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         <button class="mini-btn" id="btn-refresh" data-icon="refresh" title="清空本轮作答并重新开始，错题本保留">一键刷新</button>
         <button class="mini-btn" id="btn-shuffle" data-icon="shuffle">重新打乱</button>
         <button class="mini-btn" id="btn-card" data-icon="grid">答题卡</button>
+        <button class="primary-btn hidden" id="btn-exam-submit" data-icon="check">交卷</button>
       </div>
     </div>
-    <div class="practice-settings">
+    <div class="practice-settings" id="practice-settings">
       <div class="mode-tabs" id="practice-modes" aria-label="练习范围">
         <button data-mode="all">全部题目</button><button data-mode="unanswered">未做题</button><button id="btn-wrong" data-mode="wrong">错题复习 <span id="wrong-badge">0</span></button><button data-mode="flagged">已标记</button>
       </div>
@@ -593,6 +604,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       <label>选择要抽题的题库（可多选）</label>
       <div id="paper-libs" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0 12px"></div>
       <p style="margin:8px 0"><b>抽题规则：</b>单选题 50 道 + 多选题 20 道（随机抽取，不足则取全部）</p>
+      <p class="hint">单选随机排序后放在前 50 道，多选随机排序后放在后 20 道。生成后进入考试模式，交卷时统一显示分数、答案和解析。</p>
       <p class="hint" id="paper-hint"></p>
     </div>
     <div class="modal-foot">
@@ -684,7 +696,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         <span><i style="background:#fdecec"></i>错误</span>
       </div>
     </div>
-    <div class="modal-foot"><button class="primary-btn" data-close="modal-card">完成</button></div>
+    <div class="modal-foot"><button class="primary-btn hidden" id="btn-card-submit">交卷</button><button class="ghost-btn" data-close="modal-card">完成</button></div>
   </div>
 </div>
 
@@ -1418,7 +1430,8 @@ function normalizeSavedQuestions(lib){
 function libStats(lib){
   const b = lib.bank||[];
   const a = lib.answers||{};
-  const done = b.filter(q=>a[q.id]&&a[q.id].done).length;
+  const examOpen=!!(lib.examMode && !(lib.exam && lib.exam.submitted));
+  const done = b.filter(q=>examOpen ? hasExamAnswer(a[q.id]) : a[q.id]&&a[q.id].done).length;
   const pct = b.length ? Math.round(done/b.length*100) : 0;
   const correct=b.filter(q=>isGraded(q,a[q.id]) && a[q.id].correct).length;
   const graded=b.filter(q=>isGraded(q,a[q.id])).length;
@@ -1494,6 +1507,138 @@ function syncOrderIfNeeded(){
 }
 function qById(id){ return bank.find(q=>q.id===id); }
 
+/* ---------- 随机试卷考试模式 ---------- */
+function isExamMode(){
+  const lib=activeLib();
+  return !!(lib && lib.examMode);
+}
+function examState(){
+  const lib=activeLib();
+  if(!lib || !lib.examMode) return null;
+  if(!lib.exam || typeof lib.exam!=='object' || Array.isArray(lib.exam)){
+    lib.exam={submitted:false,startedAt:Date.now(),submittedAt:null,total:0,answered:0,correct:0,wrong:0,unanswered:0,score:null};
+  }
+  return lib.exam;
+}
+function isExamSubmitted(){
+  const st=examState();
+  return !!(st && st.submitted);
+}
+function hasExamAnswer(rec){
+  if(!rec) return false;
+  if(Array.isArray(rec.picked) && rec.picked.length) return true;
+  if(Array.isArray(rec.blanks) && rec.blanks.some(value=>String(value??'').trim())) return true;
+  return !!String(rec.text||'').trim();
+}
+function examAnsweredCount(){
+  return order.reduce((count,id)=>count+(hasExamAnswer(answers[id])?1:0),0);
+}
+function examSummaryHTML(){
+  if(!isExamMode()) return '';
+  const st=examState();
+  const total=order.length || bank.length;
+  if(!st.submitted){
+    const answered=examAnsweredCount();
+    const single=bank.filter(q=>q.type==='single').length;
+    const multiple=bank.filter(q=>q.type==='multiple').length;
+    return `<section class="exam-banner" aria-label="考试说明">
+      <div class="exam-main">
+        <span class="exam-kicker">随机试卷 · 考试模式</span>
+        <h2>${esc(activeLib().name)}</h2>
+        <p>前 ${single} 道为单选题，后 ${multiple} 道为多选题。作答过程不显示答案和解析，交卷后统一判分。</p>
+      </div>
+      <div class="exam-meter"><strong>${answered}<span style="font-size:16px;font-weight:500"> / ${total}</span></strong><small>已作答，成绩交卷后显示</small></div>
+    </section>`;
+  }
+  const correct=Number(st.correct||0), wrong=Number(st.wrong||0), unanswered=Number(st.unanswered||0);
+  const score=Number.isFinite(Number(st.score)) ? Number(st.score).toFixed(1).replace(/\.0$/,'') : '—';
+  return `<section class="exam-result" aria-label="考试成绩">
+    <div class="exam-result-head">
+      <div><span class="exam-kicker">已完成 · 成绩报告</span><h2>本次试卷得分</h2><p>交卷时间 ${st.submittedAt ? new Date(st.submittedAt).toLocaleString('zh-CN') : '—'}</p></div>
+      <div class="exam-score"><strong>${score}</strong><span> / 100 分</span><small>答对 ${correct} / ${st.total || total} 题</small></div>
+    </div>
+    <div class="exam-stat-row"><span>答对<b>${correct}</b></span><span>答错<b>${wrong}</b></span><span>未作答<b>${unanswered}</b></span><span>作答率<b>${st.total ? Math.round((st.answered||0)/st.total*100)+'%' : '0%'}</b></span></div>
+    <div class="exam-result-actions"><button class="primary-btn" id="exam-open-card">查看全部答题卡</button><button class="ghost-btn" id="exam-retry">重新作答本卷</button></div>
+    <div class="exam-tip">答题卡中绿色表示答对，红色表示答错或未作答。点击题号可逐题查看你的答案、正确答案和解析。</div>
+  </section>`;
+}
+function bindExamSummary(){
+  const open=$('#exam-open-card');
+  if(open) open.onclick=openCard;
+  const retry=$('#exam-retry');
+  if(retry) retry.onclick=retryExam;
+}
+function examObjectiveCorrect(q,rec){
+  if(!QuizParser.hasAnswer(q) || !hasExamAnswer(rec)) return false;
+  if(q.type==='single'||q.type==='multiple'||q.type==='judge'){
+    const wanted=q.type==='multiple' ? (Array.isArray(q.answer)?q.answer:[q.answer]) : [q.answer];
+    return rec.picked.slice().sort().join('|')===wanted.slice().sort().join('|');
+  }
+  if(q.type==='blank'){
+    const wanted=Array.isArray(q.answer)?q.answer:[];
+    const blanks=rec.blanks||[];
+    return wanted.length===blanks.length && wanted.every((value,index)=>normBlank(value)===normBlank(blanks[index]));
+  }
+  return false;
+}
+function submitExam(forceConfirm){
+  if(!isExamMode() || isExamSubmitted()) return false;
+  const total=order.length;
+  if(!total) return false;
+  const unanswered=total-examAnsweredCount();
+  if(!forceConfirm){
+    const message=unanswered
+      ? `还有 ${unanswered} 道题未作答。现在交卷将按未答处理，交卷后立即显示分数、答案和解析。确定交卷吗？`
+      : '确定交卷吗？交卷后将立即显示分数、全部答案和解析，并且不能继续修改本次作答。';
+    if(!confirm(message)) return false;
+  }
+  let correct=0;
+  order.forEach(id=>{
+    const q=qById(id);
+    if(!q) return;
+    const rec=answers[id] || (answers[id]={picked:[],blanks:[],text:'',correct:null,done:false,flagged:false,known:false});
+    rec.picked=Array.isArray(rec.picked)?rec.picked:[];
+    rec.blanks=Array.isArray(rec.blanks)?rec.blanks:[];
+    const answered=hasExamAnswer(rec);
+    const ok=examObjectiveCorrect(q,rec);
+    rec.done=true;
+    rec.correct=ok;
+    rec.skipped=!answered;
+    if(!ok){ wrongBook[id]=true; rec.known=false; }
+    if(ok) correct++;
+  });
+  const st=examState();
+  st.submitted=true;
+  st.submittedAt=Date.now();
+  st.total=total;
+  st.answered=total-unanswered;
+  st.correct=correct;
+  st.wrong=st.answered-correct;
+  st.unanswered=unanswered;
+  st.score=Math.round(correct/total*1000)/10;
+  save();
+  renderQuiz();
+  window.scrollTo(0,0);
+  toast(`已交卷：答对 ${correct} / ${total} 题，得分 ${st.score}`);
+  return true;
+}
+function retryExam(){
+  if(!isExamMode()) return;
+  if(!confirm('重新作答会清空本卷已有的答案、成绩和错题记录，题目顺序保持不变。继续吗？')) return;
+  order.forEach(id=>{
+    const old=answers[id];
+    answers[id]={picked:[],blanks:[],text:'',correct:null,done:false,flagged:!!(old&&old.flagged),known:false};
+  });
+  wrongBook={};
+  idx=0;
+  cfg.practiceMode='all'; cfg.wrongOnly=false;
+  const st=examState();
+  Object.assign(st,{submitted:false,startedAt:Date.now(),submittedAt:null,total:order.length,answered:0,correct:0,wrong:0,unanswered:0,score:null});
+  save();
+  renderQuiz();
+  window.scrollTo(0,0);
+}
+
 function optClass(q, rec, key){
   if(rec.done){
     if(!QuizParser.hasAnswer(q)) return rec.picked.includes(key) ? 'selected' : '';
@@ -1541,16 +1686,18 @@ function answerText(q){
 }
 function resultHTML(q, rec){
   const subjective=isSubjective(q);
+  const examReview=isExamMode() && isExamSubmitted();
   let verdict, icon, cls;
   if(rec.correct===true){ verdict='回答正确'; icon='✓'; cls='ok'; }
   else if(rec.correct===false){ verdict='回答错误'; icon='✗'; cls='bad'; }
   else { verdict=QuizParser.hasAnswer(q) ? '请对照参考答案自评' : '缺少有效答案，暂不判分'; icon='i'; cls='neutral'; }
+  if(examReview && rec.skipped){ verdict='未作答'; icon='—'; cls='bad'; }
   let sel='';
   if((q.type==='single'||q.type==='multiple'||q.type==='judge')){
     sel = `<div class="ans-line"><span class="lbl">你的答案</span>${esc(rec.picked.join('、')||'未作答')}</div>`;
   }
   let self = '';
-  if(!subjective && rec.correct===null && QuizParser.hasAnswer(q)){
+  if(!examReview && !subjective && rec.correct===null && QuizParser.hasAnswer(q)){
     self = `<div class="submit-row"><button class="primary-btn" data-self="1">✓ 我答对了</button><button class="ghost-btn" data-self="0">✗ 我答错了</button></div>`;
   }
   if(subjective){
@@ -1563,11 +1710,12 @@ function resultHTML(q, rec){
     <div class="ans-line"><span class="lbl">参考答案</span>${QuizParser.hasAnswer(q) ? esc(answerText(q)) : subjective ? '原题未提供参考答案，可在题库管理中补充。' : '原题未提供有效答案，请在题库管理中补充，暂不计入对错统计。'}</div>
     ${q.analysis?`<div class="analysis-line"><span class="lbl" style="font-weight:700;color:#475569">解析：</span>${esc(q.analysis)}</div>`:''}
     ${self}
-    <div class="submit-row"><button class="ghost-btn" id="btn-redo">↺ 重做本题</button>${(q.analysis||'').includes('记忆钩子')?'':'<button class="ghost-btn" id="btn-hook">✨ 生成记忆钩子</button>'}</div>
+    ${examReview ? '' : `<div class="submit-row"><button class="ghost-btn" id="btn-redo">↺ 重做本题</button>${(q.analysis||'').includes('记忆钩子')?'':'<button class="ghost-btn" id="btn-hook">✨ 生成记忆钩子</button>'}</div>`}
   </div>`;
 }
 function questionHTML(q, rec){
-  const btn = rec.done ? '' : `<div class="submit-row">
+  const examLocked=isExamMode() && !isExamSubmitted();
+  const btn = rec.done || examLocked ? '' : `<div class="submit-row">
       ${['single','judge'].includes(q.type) ? '<small>选择后立即显示答案</small>' : `<button class="primary-btn" id="btn-submit">${isSubjective(q) ? '查看参考答案' : '提交答案'}</button>`}
       <button class="ghost-btn" id="btn-reveal">直接看答案</button>
     </div>`;
@@ -1589,6 +1737,7 @@ function questionHTML(q, rec){
     ${area}
     ${btn}
     ${rec.done?resultHTML(q,rec):''}
+    ${examLocked?`<div class="exam-tip">答案已自动保存。${['single','judge'].includes(q.type)?'本题为单选题，选择后可修改。':'本题为多选题，请选全所有正确选项。'}交卷前不显示答案和解析。</div>`:''}
     <div class="submit-row ${showKnown ? '' : 'hidden'}">
       <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer">
         <input type="checkbox" id="chk-known" ${rec.known?'checked':''}> 标为已掌握，从错题复习中排除
@@ -1606,6 +1755,10 @@ function renderQuiz(){
   setQuizChrome(true);
   const crumbLib = activeLib();
   $('#view-quiz').classList.toggle('no-order',!order.length || !bank.length);
+  const exam=isExamMode();
+  const examSubmitted=exam && isExamSubmitted();
+  $('#view-quiz').classList.toggle('exam-mode',exam);
+  $('#view-quiz').classList.toggle('exam-locked',exam && !examSubmitted);
   if($('#crumb-name')) $('#crumb-name').textContent = crumbLib ? crumbLib.name : '当前题库';
 
   if(!bank.length){
@@ -1623,18 +1776,28 @@ function renderQuiz(){
     updateProgress(); updateWrongBadge(); return;
   }
   $('#quiz-toolbar').classList.remove('hidden'); $('#nav-bar').classList.remove('hidden');
+  $('#btn-refresh').classList.toggle('hidden',exam);
+  $('#btn-shuffle').classList.toggle('hidden',exam);
+  $('#practice-settings').classList.toggle('hidden',exam);
+  $('#btn-exam-submit').classList.toggle('hidden',!exam || examSubmitted);
+  ['#btn-import','#btn-manage','#btn-export'].forEach(selector=>{
+    const button=$(selector);
+    if(button) button.classList.toggle('hidden',exam && !examSubmitted);
+  });
 
   const q = qById(order[idx]);
   if(!q){ startSession(true); return; }
   const rec = answers[q.id] || (answers[q.id]={picked:[], blanks:[], text:'', correct:null, done:false, flagged:false, known:false});
   rec.blanks = rec.blanks || [];
   rec.picked = rec.picked || [];
-  box.innerHTML = questionHTML(q, rec);
+  box.innerHTML = examSummaryHTML()+questionHTML(q, rec);
   bindQuestion(q, rec);
+  bindExamSummary();
   updateProgress(); updateWrongBadge();
 }
 
 function bindQuestion(q, rec){
+  const examLocked=isExamMode() && !isExamSubmitted();
   $$('.opt').forEach(btn=>{
     btn.onclick = ()=>{
       if(rec.done) return;
@@ -1644,9 +1807,15 @@ function bindQuestion(q, rec){
         const at = p.indexOf(v);
         if(at>=0) p.splice(at,1); else p.push(v);
         btn.classList.toggle('selected', at<0);
-        saveDraft();
+        if(examLocked){ save(); updateProgress(); } else saveDraft();
       }else{
         rec.picked = [v];
+        if(examLocked){
+          $$('.opt').forEach(option=>option.classList.toggle('selected',option.dataset.opt===v));
+          save();
+          updateProgress();
+          return;
+        }
         submitAnswer(q, rec);   // 单选/判断：选完即出答案（驾考宝典式）
         return;
       }
@@ -1726,6 +1895,7 @@ async function requestMemoryHook(q){
 }
 function submitAnswer(q, rec){
   if(rec.done) return;
+  if(isExamMode() && !isExamSubmitted()) return;
   if(isSubjective(q)){
     if(!String(rec.text||'').trim()){ toast('请先写下你的答案，或点击「直接看答案」'); return; }
     rec.done=true; rec.correct=null; save(); renderQuiz(); return;
@@ -1766,11 +1936,18 @@ function submitAnswer(q, rec){
 function updateProgress(){
   syncOrderIfNeeded();
   const total = order.length;
-  const done = order.filter(id=>answers[id]&&answers[id].done).length;
+  const exam=isExamMode();
+  const submitted=exam && isExamSubmitted();
+  const answered=exam && !submitted ? examAnsweredCount() : order.filter(id=>hasExamAnswer(answers[id])).length;
+  const done = exam && !submitted ? answered : order.filter(id=>answers[id]&&answers[id].done).length;
   const pct = total? Math.round(done/total*100):0;
-  $('#pnum').textContent=`已做 ${done} / ${total}`;
-  $('#pfill').style.width = pct+'%';
-  $('#ppct').textContent = pct+'%';
+  $('#pnum').textContent=`${exam && !submitted ? '已答' : '已做'} ${done} / ${total}`;
+  $('#pfill').style.width = (exam && !submitted ? (total ? Math.round(answered/total*100) : 0) : pct)+'%';
+  $('#ppct').textContent = exam && !submitted ? (total ? Math.round(answered/total*100) : 0)+'%' : pct+'%';
+  if(exam && !submitted){
+    const meter=$('.exam-meter strong');
+    if(meter) meter.innerHTML=`${answered}<span style="font-size:16px;font-weight:500"> / ${total}</span>`;
+  }
   $('#btn-prev').disabled=idx<=0;
   $('#btn-next').disabled=idx>=total-1;
   $('#practice-order').value=cfg.orderMode || 'sequential';
@@ -1783,11 +1960,16 @@ function updateProgress(){
   const correct=gradedIds.filter(id=>answers[id].correct).length;
   const graded=gradedIds.length;
   const wrong=graded-correct;
-  $('#session-stats').innerHTML=`<span>答对<b class="stat-ok">${correct}</b></span><span>答错<b class="stat-bad">${wrong}</b></span><span>正确率<b>${graded ? Math.round(correct/graded*100)+'%' : '—'}</b></span>`;
-  const offset=Math.floor(idx/25)*25;
-  $('#mini-card').innerHTML=`<h3>答题卡 <button id="full-card">查看全部 ${glyph('right')}</button></h3><div class="card-grid">${order.slice(offset,offset+25).map((id,index)=>{
+  $('#session-stats').innerHTML=exam
+    ? (submitted
+      ? `<span>答对<b class="stat-ok">${Number(examState().correct||0)}</b></span><span>答错<b class="stat-bad">${Number(examState().wrong||0)}</b></span><span>未答<b>${Number(examState().unanswered||0)}</b></span>`
+      : `<span>已答<b>${answered}</b></span><span>未答<b>${total-answered}</b></span><span>成绩<b>交卷后显示</b></span>`)
+    : `<span>答对<b class="stat-ok">${correct}</b></span><span>答错<b class="stat-bad">${wrong}</b></span><span>正确率<b>${graded ? Math.round(correct/graded*100)+'%' : '—'}</b></span>`;
+  const offset=exam ? 0 : Math.floor(idx/25)*25;
+  const cardIds=exam ? order : order.slice(offset,offset+25);
+  $('#mini-card').innerHTML=`<h3>答题卡 <button id="full-card">查看全部 ${glyph('right')}</button></h3><div class="card-grid">${cardIds.map((id,index)=>{
     const record=answers[id];
-    const status=answerStatus(questions.get(id),record);
+    const status=exam && !submitted ? (hasExamAnswer(record)?'done':'') : answerStatus(questions.get(id),record);
     const position=index+offset;
     return `<button class="card-cell ${status} ${position===idx?'cur':''}" data-jump="${position}">${position+1}</button>`;
   }).join('')}</div>`;
@@ -1807,12 +1989,28 @@ function goTo(i){
 /* ---------- 答题卡 ---------- */
 function openCard(){
   const g = $('#card-grid');
+  const exam=isExamMode();
+  const submitted=exam && isExamSubmitted();
   const questions=new Map(bank.map(question=>[question.id,question]));
+  const title=$('#modal-card h3');
+  if(title) title.textContent=exam ? (submitted ? '答题卡 · 成绩明细' : '答题卡 · 点击题号作答') : '答题卡';
   g.innerHTML = order.map((id,i)=>{
     const rec = answers[id]||{};
-    const cls=i===idx ? 'cur' : answerStatus(questions.get(id),rec);
+    const status=exam && !submitted ? (hasExamAnswer(rec)?'done':'') : answerStatus(questions.get(id),rec);
+    const cls=[status,i===idx?'cur':''].filter(Boolean).join(' ');
     return `<button class="card-cell ${cls}" data-i="${i}">${i+1}</button>`;
   }).join('');
+  const legend=$('#modal-card .card-legend');
+  if(legend){
+    legend.innerHTML=exam && !submitted
+      ? '<span><i style="background:#f2f5f3"></i>未作答</span><span><i style="background:#ebf1fc"></i>已作答</span>'
+      : '<span><i style="background:#f2f5f3"></i>未做</span><span><i style="background:#e8edff"></i>已做</span><span><i style="background:#e7f8ed"></i>正确</span><span><i style="background:#fdecec"></i>错误/未答</span>';
+  }
+  const submit=$('#btn-card-submit');
+  if(submit){
+    submit.classList.toggle('hidden',!exam || submitted);
+    submit.onclick=()=>{ if(submitExam()) closeModal('modal-card'); };
+  }
   $$('#card-grid .card-cell').forEach(b=> b.onclick=()=>{ goTo(+b.dataset.i); closeModal('modal-card'); });
   openModal('modal-card');
 }
@@ -2322,6 +2520,16 @@ async function restoreLibraries(file){
         wrongBook:restoredWrongBook,
         updatedAt:Date.now()
       };
+      if(saved.examMode){
+        const oldExam=saved.exam && typeof saved.exam==='object' ? saved.exam : {};
+        restoredLib.examMode=true;
+        restoredLib.exam={
+          submitted:!!oldExam.submitted,startedAt:Number(oldExam.startedAt)||Date.now(),submittedAt:Number(oldExam.submittedAt)||null,
+          total:Number(oldExam.total)||restoredBank.length,answered:Number(oldExam.answered)||0,correct:Number(oldExam.correct)||0,
+          wrong:Number(oldExam.wrong)||0,unanswered:Number(oldExam.unanswered)||0,
+          score:Number.isFinite(Number(oldExam.score)) ? Number(oldExam.score) : null
+        };
+      }
       // 兼容旧版备份：没有 wrongBook 字段时，从当时的作答状态还原错题。
       if(!hasSavedWrongBook){
         restoredLib.bank.forEach(question=>{
@@ -2424,14 +2632,15 @@ function makePaper(){
   const multis=pool.filter(q=>q.type==='multiple');
   const pickS=shuffle(singles).slice(0, Math.min(50, singles.length));
   const pickM=shuffle(multis).slice(0, Math.min(20, multis.length));
-  const picked=shuffle(pickS.concat(pickM)).map(q=>JSON.parse(JSON.stringify(q)));
+  // 考试顺序固定为单选题在前、多选题在后；只在各自题型内部随机。
+  const picked=pickS.concat(pickM).map(q=>JSON.parse(JSON.stringify(q)));
   const id=uid();
   const d=new Date();
   const pad=x=>String(x).padStart(2,'0');
   const name='随机试卷 '+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
-  libraries.push({id,name,bank:picked,answers:{},order:picked.map(q=>q.id),idx:0,cfg:{wrongOnly:false,filter:'all',search:'',practiceMode:'all',orderMode:'sequential'},wrongBook:{},updatedAt:Date.now()});
+  libraries.push({id,name,bank:picked,answers:{},order:picked.map(q=>q.id),idx:0,examMode:true,exam:{submitted:false,startedAt:Date.now(),submittedAt:null,total:picked.length,answered:0,correct:0,wrong:0,unanswered:0,score:null},cfg:{wrongOnly:false,filter:'all',search:'',practiceMode:'all',orderMode:'sequential'},wrongBook:{},updatedAt:Date.now()});
   saveLibraries(); closeModal('modal-paper'); renderHome(); openLib(id);
-  toast('已生成「'+name+'」：单选 '+pickS.length+' + 多选 '+pickM.length);
+  toast('已生成「'+name+'」：单选 '+pickS.length+' + 多选 '+pickM.length+'，交卷后公布成绩');
 }
 function openLibModal(id,tab){
   importTarget=tab || 'paste';
@@ -2584,6 +2793,7 @@ function bindEvents(){
   $('#btn-refresh').onclick = refreshPractice;
   $('#btn-shuffle').onclick = ()=>{ cfg.orderMode='random'; startSession(true); toast('已重新打乱题目'); };
   $('#btn-card').onclick = openCard;
+  $('#btn-exam-submit').onclick = ()=>submitExam();
   $('#btn-prev').onclick = ()=>goTo(idx-1);
   $('#btn-next').onclick = ()=>goTo(idx+1);
 
@@ -2650,10 +2860,29 @@ function bindEvents(){
     }
     if(e.key==='Enter'){
       e.preventDefault();
+      if(isExamMode()){ goTo(idx+1); return; }
       if(answers[order[idx]]?.done) goTo(idx+1); else $('#btn-submit')?.click();
     }
-    if(e.key===' '){e.preventDefault();$('#btn-reveal')?.click();}
+    if(e.key===' '){e.preventDefault();if(!isExamMode())$('#btn-reveal')?.click();}
   });
+}
+function migrateLegacyRandomPapers(){
+  let count=0;
+  libraries.forEach(lib=>{
+    if(!lib || lib.examMode || !/^随机试卷 /.test(String(lib.name||''))) return;
+    const ranked=(lib.bank||[]).map((q,index)=>({q,index,rank:q.type==='single'?0:q.type==='multiple'?1:2}));
+    ranked.sort((a,b)=>a.rank-b.rank || a.index-b.index);
+    lib.bank=ranked.map(item=>item.q);
+    lib.order=lib.bank.map(q=>q.id);
+    lib.answers={};
+    lib.wrongBook={};
+    lib.idx=0;
+    lib.cfg=Object.assign({},lib.cfg,{wrongOnly:false,filter:'all',search:'',practiceMode:'all',orderMode:'sequential'});
+    lib.examMode=true;
+    lib.exam={submitted:false,startedAt:Date.now(),submittedAt:null,total:lib.bank.length,answered:0,correct:0,wrong:0,unanswered:0,score:null};
+    count++;
+  });
+  return count;
 }
 function init(){
   const data = load(LIBS_KEY, null);
@@ -2676,6 +2905,7 @@ function init(){
   }
   // 先把旧版作答状态里的错题迁移到持久错题集合，再修正历史题型。
   libraries.forEach(ensureWrongBook);
+  const migratedPapers=migrateLegacyRandomPapers();
   // 直接把目标题库载入工作区。此处不能调用 activateLib——那会先用空工作区
   // 覆盖刚读出的存档。activateLib 只用于「在有效工作区状态下切换题库」。
   const repaired=libraries.reduce((count,lib)=>count+normalizeSavedQuestions(lib),0);
@@ -2691,7 +2921,8 @@ function init(){
   }
   bindEvents();
   showHome();   // 启动进入主页，用户选择题库后再刷题
-  if(repaired) toast('已从旧题干中拆出选项，修正了 '+repaired+' 道选择题');
+  if(migratedPapers) toast('已把 '+migratedPapers+' 份旧随机试卷切换为考试模式，原有作答已清空');
+  else if(repaired) toast('已从旧题干中拆出选项，修正了 '+repaired+' 道选择题');
 }
 init();
 
