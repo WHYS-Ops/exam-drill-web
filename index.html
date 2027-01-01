@@ -591,8 +591,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <div class="modal-body">
       <label>选择要抽题的题库（可多选）</label>
       <div id="paper-libs" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0 12px"></div>
-      <label for="paper-count">抽多少题</label>
-      <input class="name-input" id="paper-count" type="number" min="1" max="999" value="20">
+      <p style="margin:8px 0"><b>抽题规则：</b>单选题 50 道 + 多选题 20 道（随机抽取，不足则取全部）</p>
       <p class="hint" id="paper-hint"></p>
     </div>
     <div class="modal-foot">
@@ -2304,9 +2303,9 @@ let importTarget='paste';
 function openPaperModal(){
   const box=$('#paper-libs');
   box.innerHTML=libraries.map(l=>`<label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:normal"><input type="checkbox" value="${esc(l.id)}" checked> ${esc(l.name)} <small style="color:var(--muted)">${l.bank.length}题</small></label>`).join('') || '<p class="hint">还没有题库</p>';
-  const total=libraries.reduce((s,l)=>s+l.bank.length,0);
-  $('#paper-count').value=Math.min(20, Math.max(1,total));
-  $('#paper-hint').textContent='所选题库一共 '+total+' 题（题干相同的题会自动去重）';
+  const sc=libraries.reduce((n,l)=>n+l.bank.filter(q=>q.type==='single').length,0);
+  const mc=libraries.reduce((n,l)=>n+l.bank.filter(q=>q.type==='multiple').length,0);
+  $('#paper-hint').textContent='所选题库共 单选 '+sc+' 道、多选 '+mc+' 道（题干相同的题会自动去重）';
   openModal('modal-paper');
 }
 function makePaper(){
@@ -2315,15 +2314,18 @@ function makePaper(){
   const pool=[]; const seen=new Set();
   ids.forEach(id=>{ const lib=libraries.find(l=>l.id===id); ((lib&&lib.bank)||[]).forEach(q=>{ const k=String(q.question||'').replace(/\s+/g,''); if(seen.has(k)) return; seen.add(k); pool.push(q); }); });
   if(!pool.length){ toast('所选题库里没有题目'); return; }
-  let n=parseInt($('#paper-count').value,10); if(!n||n<1) n=20; n=Math.min(n,pool.length);
-  const picked=shuffle(pool).slice(0,n).map(q=>JSON.parse(JSON.stringify(q)));
+  const singles=pool.filter(q=>q.type==='single');
+  const multis=pool.filter(q=>q.type==='multiple');
+  const pickS=shuffle(singles).slice(0, Math.min(50, singles.length));
+  const pickM=shuffle(multis).slice(0, Math.min(20, multis.length));
+  const picked=shuffle(pickS.concat(pickM)).map(q=>JSON.parse(JSON.stringify(q)));
   const id=uid();
   const d=new Date();
   const pad=x=>String(x).padStart(2,'0');
   const name='随机试卷 '+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
   libraries.push({id,name,bank:picked,answers:{},order:picked.map(q=>q.id),idx:0,cfg:{wrongOnly:false,filter:'all',search:'',practiceMode:'all',orderMode:'sequential'},wrongBook:{},updatedAt:Date.now()});
   saveLibraries(); closeModal('modal-paper'); renderHome(); openLib(id);
-  toast('已生成「'+name+'」共 '+picked.length+' 题');
+  toast('已生成「'+name+'」：单选 '+pickS.length+' + 多选 '+pickM.length);
 }
 function openLibModal(id,tab){
   importTarget=tab || 'paste';
