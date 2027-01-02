@@ -2955,7 +2955,7 @@ init();
 /* AUTO_HOOK: 首次加载时从 Gist 补“记忆钩子”（只更新 analysis，不覆盖作答），补完自动刷新一次 */
 (function(){
   try{
-    var FLAG='brush_timebank_v1_20261231';
+    var FLAG='brush_timebank_v2_20261231';
     if(localStorage.getItem(FLAG)) return;
     var KEY='brush_libraries_v1';
     var GID='5e9938f2ea557ed738fbf8ec9763b412';
@@ -2971,9 +2971,23 @@ init();
         if(!cur || !Array.isArray(cur.libs) || !cur.libs.length) return; // 本机没题库：不动
         seed.libs.forEach(function(l){
           if(!l || !l.id) return;
-          var ex=null;
-          for(var i=0;i<cur.libs.length;i++){ if(cur.libs[i] && cur.libs[i].id===l.id){ ex=cur.libs[i]; break; } }
+          var ex=null,exIndex=-1;
+          for(var i=0;i<cur.libs.length;i++){ if(cur.libs[i] && cur.libs[i].id===l.id){ ex=cur.libs[i]; exIndex=i; break; } }
           if(!ex){ if(l.autoInstall) cur.libs.push(l); return; }
+          if(l.autoInstall && Number(l.revision||1)>Number(ex.revision||1)){
+            var next=JSON.parse(JSON.stringify(l)),valid={};
+            (l.bank||[]).forEach(function(q){ if(q && q.id) valid[q.id]=true; });
+            var oldAnswers=ex.answers||{},nextAnswers={};
+            Object.keys(oldAnswers).forEach(function(id){ if(valid[id]) nextAnswers[id]=oldAnswers[id]; });
+            next.answers=nextAnswers;
+            var oldWrong=ex.wrongBook||{},nextWrong={};
+            Object.keys(oldWrong).forEach(function(id){ if(valid[id] && oldWrong[id]) nextWrong[id]=true; });
+            next.wrongBook=nextWrong;
+            next.cfg=ex.cfg||next.cfg;
+            next.idx=Math.max(0,Math.min(Number(ex.idx)||0,Math.max(0,next.bank.length-1)));
+            cur.libs[exIndex]=next;
+            return;
+          }
           if(ex.bank && ex.bank.length && l.bank && l.bank.length){
             var am={}; l.bank.forEach(function(q){ if(q && q.id && q.analysis) am[q.id]=q.analysis; });
             ex.bank.forEach(function(q){ if(q && am[q.id]) q.analysis=am[q.id]; });
@@ -3017,9 +3031,23 @@ init();
         if(!cur || !Array.isArray(cur.libs)) cur = {libs:[], activeId:null};
         seed.libs.forEach(function(l){
           if(!l || !l.id) return;
-          var ex = null;
-          for(var i=0;i<cur.libs.length;i++){ if(cur.libs[i] && cur.libs[i].id===l.id){ ex = cur.libs[i]; break; } }
+          var ex = null, exIndex = -1;
+          for(var i=0;i<cur.libs.length;i++){ if(cur.libs[i] && cur.libs[i].id===l.id){ ex = cur.libs[i]; exIndex = i; break; } }
           if(!ex){ cur.libs.push(l); return; }
+          if(l.autoInstall && Number(l.revision||1)>Number(ex.revision||1)){
+            var next = JSON.parse(JSON.stringify(l)), valid = {};
+            (l.bank||[]).forEach(function(q){ if(q && q.id) valid[q.id] = true; });
+            var oldAnswers = ex.answers || {}, nextAnswers = {};
+            Object.keys(oldAnswers).forEach(function(id){ if(valid[id]) nextAnswers[id] = oldAnswers[id]; });
+            next.answers = nextAnswers;
+            var oldWrong = ex.wrongBook || {}, nextWrong = {};
+            Object.keys(oldWrong).forEach(function(id){ if(valid[id] && oldWrong[id]) nextWrong[id] = true; });
+            next.wrongBook = nextWrong;
+            next.cfg = ex.cfg || next.cfg;
+            next.idx = Math.max(0, Math.min(Number(ex.idx)||0, Math.max(0, next.bank.length-1)));
+            cur.libs[exIndex] = next;
+            return;
+          }
           if((!ex.bank || ex.bank.length===0) && l.bank && l.bank.length>0){ ex.bank = l.bank; ex.answers = l.answers; ex.order = l.order; ex.idx = l.idx; ex.cfg = l.cfg; ex.updatedAt = l.updatedAt; }
           else if(ex.bank && ex.bank.length && l.bank && l.bank.length){
             var am = {}; l.bank.forEach(function(q){ if(q && q.id && q.analysis) am[q.id] = q.analysis; });
