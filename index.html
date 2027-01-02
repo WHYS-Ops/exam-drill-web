@@ -604,7 +604,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       <label>选择要抽题的题库（可多选）</label>
       <div id="paper-libs" style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0 12px"></div>
       <p style="margin:8px 0"><b>抽题规则：</b>单选题 50 道 + 多选题 20 道（随机抽取，不足则取全部）</p>
-      <p class="hint">单选随机排序后放在前 50 道，多选随机排序后放在后 20 道。生成后进入考试模式，交卷时统一显示分数、答案和解析。</p>
+      <p class="hint">单选随机排序后放在前 50 道，多选随机排序后放在后 20 道；每题的选项顺序也会随机打乱。生成后进入考试模式，交卷时统一显示分数、答案和解析。</p>
       <p class="hint" id="paper-hint"></p>
     </div>
     <div class="modal-foot">
@@ -1524,6 +1524,29 @@ function isExamSubmitted(){
   const st=examState();
   return !!(st && st.submitted);
 }
+function remapAnswerLetters(value,map){
+  if(Array.isArray(value)) return value.map(letter=>map[letter]||letter);
+  if(typeof value==='string' && /^[A-H]$/.test(value)) return map[value]||value;
+  return value;
+}
+function remapAnalysisLetters(text,map){
+  if(!text) return text;
+  return text
+    .replace(/只(记|选)([A-H])/g,(match,verb,letter)=>'只'+verb+(map[letter]||letter))
+    .replace(/漏选([A-H](?:[、，,和及][A-H])*)/g,(match,letters)=>'漏选'+letters.replace(/[A-H]/g,letter=>map[letter]||letter));
+}
+function shuffleQuestionOptions(q){
+  if(!q || !Array.isArray(q.options) || q.options.length<2 || !['single','multiple'].includes(q.type)) return null;
+  let order=shuffle(q.options.map((_,index)=>index)),guard=0;
+  while(order.every((value,index)=>value===index) && guard++<12) order=shuffle(q.options.map((_,index)=>index));
+  if(order.every((value,index)=>value===index)) order.push(order.shift());
+  const map={};
+  order.forEach((oldIndex,newIndex)=>{ map[String.fromCharCode(65+oldIndex)]=String.fromCharCode(65+newIndex); });
+  q.options=order.map(oldIndex=>q.options[oldIndex]);
+  q.answer=remapAnswerLetters(q.answer,map);
+  q.analysis=remapAnalysisLetters(q.analysis,map);
+  return map;
+}
 function hasExamAnswer(rec){
   if(!rec) return false;
   if(Array.isArray(rec.picked) && rec.picked.length) return true;
@@ -1545,7 +1568,7 @@ function examSummaryHTML(){
       <div class="exam-main">
         <span class="exam-kicker">随机试卷 · 考试模式</span>
         <h2>${esc(activeLib().name)}</h2>
-        <p>前 ${single} 道为单选题，后 ${multiple} 道为多选题。作答过程不显示答案和解析，交卷后统一判分。</p>
+        <p>前 ${single} 道为单选题，后 ${multiple} 道为多选题。每题选项顺序已随机打乱，作答过程不显示答案和解析，交卷后统一判分。</p>
       </div>
       <div class="exam-meter"><strong>${answered}<span style="font-size:16px;font-weight:500"> / ${total}</span></strong><small>已作答，成绩交卷后显示</small></div>
     </section>`;
@@ -1629,6 +1652,7 @@ function retryExam(){
     const old=answers[id];
     answers[id]={picked:[],blanks:[],text:'',correct:null,done:false,flagged:!!(old&&old.flagged),known:false};
   });
+  bank.forEach(q=>shuffleQuestionOptions(q));
   wrongBook={};
   idx=0;
   cfg.practiceMode='all'; cfg.wrongOnly=false;
@@ -2657,11 +2681,12 @@ function makePaper(){
   const pickM=shuffle(selected.multis).slice(0, selected.takeMultis);
   // 考试顺序固定为单选题在前、多选题在后；只在各自题型内部随机。
   const picked=pickS.concat(pickM).map(q=>JSON.parse(JSON.stringify(q)));
+  picked.forEach(q=>shuffleQuestionOptions(q));
   const id=uid();
   const d=new Date();
   const pad=x=>String(x).padStart(2,'0');
   const name='随机试卷 '+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
-  libraries.push({id,name,bank:picked,answers:{},order:picked.map(q=>q.id),idx:0,examMode:true,exam:{submitted:false,startedAt:Date.now(),submittedAt:null,total:picked.length,answered:0,correct:0,wrong:0,unanswered:0,score:null},cfg:{wrongOnly:false,filter:'all',search:'',practiceMode:'all',orderMode:'sequential'},wrongBook:{},updatedAt:Date.now()});
+  libraries.push({id,name,bank:picked,answers:{},order:picked.map(q=>q.id),idx:0,examMode:true,optionsShuffled:true,exam:{submitted:false,startedAt:Date.now(),submittedAt:null,total:picked.length,answered:0,correct:0,wrong:0,unanswered:0,score:null},cfg:{wrongOnly:false,filter:'all',search:'',practiceMode:'all',orderMode:'sequential'},wrongBook:{},updatedAt:Date.now()});
   saveLibraries(); closeModal('modal-paper'); renderHome(); openLib(id);
   toast('已生成「'+name+'」：单选 '+pickS.length+' + 多选 '+pickM.length+'，交卷后公布成绩');
 }
@@ -2907,6 +2932,22 @@ function migrateLegacyRandomPapers(){
   });
   return count;
 }
+function migrateExamOptionOrder(){
+  let count=0;
+  libraries.forEach(lib=>{
+    if(!lib || !lib.examMode || lib.optionsShuffled) return;
+    lib.answers=lib.answers||{};
+    (lib.bank||[]).forEach(q=>{
+      const rec=lib.answers[q.id];
+      const map=shuffleQuestionOptions(q);
+      if(map && rec && Array.isArray(rec.picked)) rec.picked=rec.picked.map(letter=>map[letter]||letter);
+    });
+    lib.optionsShuffled=true;
+    lib.updatedAt=Date.now();
+    count++;
+  });
+  return count;
+}
 function init(){
   const data = load(LIBS_KEY, null);
   if(data && Array.isArray(data.libs)){
@@ -2929,6 +2970,7 @@ function init(){
   // 先把旧版作答状态里的错题迁移到持久错题集合，再修正历史题型。
   libraries.forEach(ensureWrongBook);
   const migratedPapers=migrateLegacyRandomPapers();
+  const shuffledPapers=migrateExamOptionOrder();
   // 直接把目标题库载入工作区。此处不能调用 activateLib——那会先用空工作区
   // 覆盖刚读出的存档。activateLib 只用于「在有效工作区状态下切换题库」。
   const repaired=libraries.reduce((count,lib)=>count+normalizeSavedQuestions(lib),0);
@@ -2944,7 +2986,8 @@ function init(){
   }
   bindEvents();
   showHome();   // 启动进入主页，用户选择题库后再刷题
-  if(migratedPapers) toast('已把 '+migratedPapers+' 份旧随机试卷切换为考试模式，原有作答已清空');
+  if(migratedPapers) toast('已把 '+migratedPapers+' 份旧随机试卷切换为考试模式并打乱选项，原有作答已清空');
+  else if(shuffledPapers) toast('已为 '+shuffledPapers+' 份随机试卷打乱选项，已选答案已同步新位置');
   else if(repaired) toast('已从旧题干中拆出选项，修正了 '+repaired+' 道选择题');
 }
 init();
